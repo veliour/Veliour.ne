@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VELIOURNE Cart</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial;
+    }
+
+    body{
+      background:#0f0f0f;
+      color:white;
+      padding:20px;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:30px;
+      color:#ff4d4d;
+    }
+
+    .cart-container{
+      max-width:900px;
+      margin:auto;
+    }
+
+    .cart-item{
+      display:flex;
+      gap:15px;
+      background:#1a1a1a;
+      padding:15px;
+      border-radius:15px;
+      margin-bottom:20px;
+      align-items:center;
+    }
+
+    .cart-item img{
+      width:100px;
+      height:100px;
+      object-fit:cover;
+      border-radius:10px;
+    }
+
+    .item-details{
+      flex:1;
+    }
+
+    .item-details h3{
+      margin-bottom:10px;
+    }
+
+    .price{
+      color:#ff4d4d;
+      font-size:18px;
+    }
+
+    button{
+      padding:10px 15px;
+      border:none;
+      border-radius:8px;
+      background:#ff4d4d;
+      color:white;
+      cursor:pointer;
+    }
+
+    button:hover{
+      background:#ff1a1a;
+    }
+
+    .total{
+      text-align:right;
+      margin-top:20px;
+      font-size:24px;
+    }
+
+    .checkout-btn{
+      width:100%;
+      margin-top:20px;
+      padding:15px;
+      font-size:18px;
+    }
+
+    .empty{
+      text-align:center;
+      color:#888;
+      margin-top:50px;
+    }
+
+  </style>
+</head>
+<body>
+
+<h1>Your Cart</h1>
+
+<div class="cart-container" id="cartContainer"></div>
+
+<div class="total" id="total"></div>
+
+<button class="checkout-btn" onclick="checkoutWhatsApp()">
+  Checkout on WhatsApp
+</button>
+
+<script>
+
+let cart =
+  JSON.parse(localStorage.getItem("cart")) || [];
+
+const cartContainer =
+  document.getElementById("cartContainer");
+
+const totalDiv =
+  document.getElementById("total");
+
+function loadCart(){
+
+  cartContainer.innerHTML = "";
+
+  let total = 0;
+
+  if(cart.length === 0){
+
+    cartContainer.innerHTML =
+      `<div class="empty">Cart is Empty</div>`;
+
+    totalDiv.innerHTML = "";
+
+    return;
+
+  }
+
+  cart.forEach((item, index) => {
+
+    total += Number(item.price);
+
+    cartContainer.innerHTML += `
+
+      <div class="cart-item">
+
+        <img src="${item.image}">
+
+        <div class="item-details">
+
+          <h3>${item.name}</h3>
+
+          <div class="price">
+            ₹${item.price}
+          </div>
+
+        </div>
+
+        <button onclick="removeItem(${index})">
+          Remove
+        </button>
+
+      </div>
+
+    `;
+
+  });
+
+  totalDiv.innerHTML =
+    `Total: ₹${total}`;
+
+}
+
+window.removeItem = (index) => {
+
+  cart.splice(index, 1);
+
+  localStorage.setItem(
+    "cart",
+    JSON.stringify(cart)
+  );
+
+  loadCart();
+
+};
+
+window.checkoutWhatsApp = () => {
+
+  if(cart.length === 0){
+
+    alert("Cart is Empty");
+
+    return;
+
+  }
+
+  let message =
+    "Hello, I want to order:%0A%0A";
+
+  let total = 0;
+
+  cart.forEach((item) => {
+
+    message +=
+      `${item.name} - ₹${item.price}%0A`;
+
+    total += Number(item.price);
+
+  });
+
+  message += `%0A Total: ₹${total}`;
+
+  const phone =
+    "91YOURNUMBER";
+
+  window.open(
+    `https://wa.me/${phone}?text=${message}`,
+    "_blank"
+  );
+
+};
+
+loadCart();
+
+</script>
+
+</body>
+</html>
